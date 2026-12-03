@@ -52,7 +52,7 @@ class AssistantEngineTest {
     void unknownInputGetsHelpText() {
         AssistantEngine.Reply r = AssistantEngine.respond("asdfgh");
         assertEquals(AssistantAction.NONE, r.action());
-        assertTrue(r.text().contains("belum paham"));
+        assertTrue(AssistantEngine.isFallback(r));
     }
 
     @Test
@@ -107,7 +107,7 @@ class AssistantEngineTest {
         for (String s : new String[]{"pengen kurus", "mau bulking", "aku pemula", "perlu pemanasan ga", "mager banget",
                 "susah tidur", "makasih ya", "bisa apa aja", "skor konsistensi itu apa", "boleh libur ga",
                 "minum air berapa banyak", "betis gue pegel", "bahu gue ngilu", "kaki kram banget"}) {
-            assertTrue(!AssistantEngine.respond(s).text().contains("belum paham"), s);
+            assertTrue(!AssistantEngine.isFallback(AssistantEngine.respond(s)), s);
         }
     }
 
@@ -121,7 +121,7 @@ class AssistantEngineTest {
 
     @Test
     void bodyPartWithoutPainIsNotAComplaint() {
-        assertTrue(AssistantEngine.respond("kaki saya kuat").text().contains("belum paham"));
+        assertTrue(AssistantEngine.isFallback(AssistantEngine.respond("kaki saya kuat")));
     }
 
     private static final AssistantEngine.Snapshot SNAP = new AssistantEngine.Snapshot(
