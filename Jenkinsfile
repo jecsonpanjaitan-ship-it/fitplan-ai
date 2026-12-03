@@ -129,6 +129,21 @@ pipeline {
                     echo "=== Local Maven cache ==="
                     ls -ld "$MAVEN_LOCAL_REPO" /tmp/.m2/repository || true
 
+                    echo "=== Trivy Findings (tabel, hanya informasi) ==="
+                    # exit-code 0: hanya mencetak daftar temuan agar mudah dibaca, tidak menggagalkan build.
+                    trivy fs \
+                        --cache-dir .trivy-cache \
+                        --scanners vuln \
+                        --severity HIGH,CRITICAL \
+                        --offline-scan \
+                        --skip-dirs target \
+                        --skip-dirs .mvn \
+                        --skip-dirs node_modules \
+                        --skip-dirs .trivy-cache \
+                        --format table \
+                        --exit-code 0 \
+                        .
+
                     echo "=== Trivy Scan ==="
 
                     trivy fs \
