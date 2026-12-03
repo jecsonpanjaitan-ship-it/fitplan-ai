@@ -53,6 +53,10 @@ pipeline {
                     echo "=== Java Runtime ==="
                     java -version
 
+                    if [ ! -f mvnw ]; then
+                        echo "ERROR: mvnw tidak ada di repository. Jalankan 'mvn wrapper:wrapper' lalu commit mvnw dan folder .mvn/"
+                        exit 1
+                    fi
                     chmod +x mvnw
                     mkdir -p "$MAVEN_LOCAL_REPO"
 
@@ -60,11 +64,10 @@ pipeline {
                         cp .env.example .env
                     fi
 
-                    echo "=== Maven Clean Verify (Jacoco 100%) ==="
-                    # verify = test + jacoco:check (instruction/branch/line/method/class = 100%)
-                    # -Pproduction = Vaadin frontend production build saat package
+                    echo "=== Maven Clean Verify ==="
+                    # verify = compile + unit test (+ jacoco:check jika dipasang di pom)
                     # cache Maven persisten agar tidak download ulang (hindari 429 Maven Central)
-                    ./mvnw -B clean verify -Pproduction \
+                    ./mvnw -B clean verify \
                         -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
 
                     echo "=== Build & Tests Passed ==="
@@ -193,7 +196,7 @@ pipeline {
                     rm -f latest-app.zip app.jar
 
                     # Ambil fat JAR Spring Boot (abaikan *.jar.original)
-                    JAR="$(ls -1 target/*-SNAPSHOT.jar 2>/dev/null | grep -v '\\.original$' | head -n 1 || true)"
+                    JAR="$(ls -1 target/*.jar 2>/dev/null | grep -v '\\.original$' | head -n 1 || true)"
                     if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
                         echo "ERROR: Spring Boot JAR tidak ditemukan di target/"
                         ls -la target || true
