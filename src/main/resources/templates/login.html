@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Masuk')}"></head>
+<body class="auth-page">
+<aside class="auth-aside">
+    <div class="auth-aside-inner">
+        <div class="brand brand-light"><span class="brand-mark brand-mark-light">&#10022;</span> FitPlan AI</div>
+        <h2>Mulai hidup lebih sehat dengan rencana yang terasa ringan.</h2>
+        <ul class="auth-points">
+            <li><span class="point-icon">&#128197;</span>Jadwal latihan sesuai waktu luangmu</li>
+            <li><span class="point-icon">&#10003;</span>Check-in harian dan skor konsistensi</li>
+            <li><span class="point-icon">&#10022;</span>Rencana disusun otomatis dari tujuanmu</li>
+        </ul>
+    </div>
+</aside>
+<main class="auth-card">
+    <div class="auth-tabs">
+        <span class="auth-tab active">Masuk</span>
+        <a class="auth-tab" th:href="@{/register}">Daftar</a>
+    </div>
+
+    <h1>Selamat datang kembali</h1>
+    <p class="muted">Masuk untuk melanjutkan rencana sehatmu.</p>
+
+    <div class="alert alert-success" th:if="${param.registered}">Akun berhasil dibuat. Silakan masuk.</div>
+    <div class="alert alert-info" th:if="${param.deleted}">Akunmu sudah dihapus.</div>
+    <div class="alert alert-info" th:if="${param.logout}">Kamu sudah keluar.</div>
+    <div class="alert alert-error" th:if="${param.error}">Email atau kata sandi belum sesuai, coba cek lagi ya.</div>
+
+    <form th:action="@{/login}" method="post" class="form">
+        <label class="field">
+            <span>Email</span>
+            <input type="email" name="username" placeholder="nama@email.com" required autofocus autocomplete="username">
+        </label>
+        <label class="field">
+            <span>Kata sandi</span>
+            <input type="password" name="password" placeholder="Kata sandimu" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+
+    <p class="muted center">Belum punya akun? <a th:href="@{/register}">Daftar gratis</a></p>
+    <p class="hint center">Dengan masuk, kamu menyetujui Syarat &amp; Privasi FitPlan AI.</p>
+</main>
+</body>
+</html>

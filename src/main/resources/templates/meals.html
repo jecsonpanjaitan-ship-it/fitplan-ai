@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Pola Makan')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('meals')}"></div>
+
+<main class="page">
+    <h1>Pola Makan</h1>
+    <p class="muted">Menu sederhana, sesuai preferensi makanmu.</p>
+
+    <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Menu diganti.</div>
+
+    <div class="chip-filters">
+        <span class="pref-chip pref-chip-on" th:each="p : ${prefs}" th:text="${p.label}">Halal</span>
+        <span class="pref-chip" th:if="${#sets.isEmpty(prefs)}">Tanpa preferensi khusus</span>
+    </div>
+
+    <h2 class="section-title">Menu hari ini</h2>
+    <p class="muted" th:if="${todayMeals == null}">Belum ada menu untuk hari ini.</p>
+    <section class="meal-grid" th:if="${todayMeals != null}">
+        <article class="meal-card" th:each="m : ${todayMeals.meals()}">
+            <div class="meal-banner" th:classappend="'meal-banner-' + ${m.type().name().toLowerCase()}">&#127869;</div>
+            <div class="meal-body">
+                <span class="eyebrow-green" th:text="${m.type().label}">SARAPAN</span>
+                <h3 th:text="${m.recipe().name()}">Oatmeal pisang &amp; kacang</h3>
+                <div class="meal-stats muted">
+                    <span th:text="${m.recipe().kcal()} + ' kkal'">320 kkal</span>
+                    <span th:text="${m.recipe().protein()} + ' g protein'">14 g protein</span>
+                    <span th:text="${m.recipe().minutes()} + ' mnt'">10 mnt</span>
+                </div>
+                <div class="tags">
+                    <span class="tag" th:each="t : ${m.recipe().tags()}" th:text="${t.label}">Halal</span>
+                </div>
+                <div class="meal-actions">
+                    <form th:action="@{/meals/{id}/swap(id=${m.entryId()})}" method="post">
+                        <button type="submit" class="btn btn-outline btn-sm">Ganti menu</button>
+                    </form>
+                    <a class="btn btn-secondary btn-sm" th:href="@{/meals/{id}(id=${m.entryId()})}">Lihat resep</a>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <h2 class="section-title">Rencana mingguan</h2>
+    <section class="week-meals">
+        <div class="day-col" th:each="d : ${week}" th:classappend="${d.today()} ? 'day-col-today'">
+            <span class="day-col-label" th:text="${d.dayLabel()} + ' ' + ${d.dayOfMonth()}">SEN 23</span>
+            <a class="day-meal" th:each="m : ${d.meals()}" th:href="@{/meals/{id}(id=${m.entryId()})}">
+                <small th:text="${m.type().label}">Sarapan</small>
+                <span th:text="${m.recipe().name()}">Oatmeal</span>
+            </a>
+        </div>
+    </section>
+    <p class="hint">Nilai gizi bersifat perkiraan dan dapat berbeda sesuai bahan, merek, dan porsi.</p>
+</main>
+</body>
+</html>

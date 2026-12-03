@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Daftar Belanja')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('shopping')}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Daftar Belanja</h1>
+            <p class="muted" th:text="'Untuk rencana ' + ${weekRange} + ' · sisa ' + ${progress.remaining()} + ' item'">Untuk rencana 17–23 November</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn btn-outline" id="copy-list">Salin daftar</button>
+            <form th:action="@{/shopping/generate}" method="post">
+                <button type="submit" class="btn btn-secondary">Buat dari rencana mingguan</button>
+            </form>
+            <button type="button" class="btn btn-primary" id="open-add">Tambah item</button>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Berhasil.</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <form th:action="@{/shopping/add}" method="post" class="card add-form" id="add-form" hidden>
+        <label class="field grow">
+            <span>Nama barang</span>
+            <input type="text" name="label" maxlength="120" placeholder="Misalnya: Susu 1 liter" required>
+        </label>
+        <label class="field">
+            <span>Kelompok</span>
+            <select name="category">
+                <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}" th:selected="${c.name() == 'OTHER'}">Lainnya</option>
+            </select>
+        </label>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+    </form>
+
+    <section class="card">
+        <div class="card-head">
+            <strong th:text="${progress.checked()} + ' dari ' + ${progress.total()} + ' item sudah dibeli'">5 dari 16 item sudah dibeli</strong>
+            <span class="link-strong" th:text="${progress.percent()} + '%'">31%</span>
+        </div>
+        <div class="progress progress-sm"><div class="progress-fill" th:style="'width:' + ${progress.percent()} + '%'"></div></div>
+    </section>
+
+    <p class="muted" th:if="${#lists.isEmpty(groups)}">Belum ada barang. Tekan "Buat dari rencana mingguan" atau tambahkan sendiri.</p>
+
+    <section class="shop-grid">
+        <div class="card shop-group" th:each="g : ${groups}">
+            <div class="shop-head">
+                <span class="shop-icon" th:classappend="'shop-icon-' + ${g.css()}">&#128722;</span>
+                <h3 th:text="${g.label()}">Sayur &amp; Buah</h3>
+                <small class="muted" th:text="${g.remaining()} + ' sisa'">2 sisa</small>
+            </div>
+            <ul class="shop-items">
+                <li th:each="i : ${g.items()}" th:attr="data-label=${i.label},data-done=${i.checked}">
+                    <form th:action="@{/shopping/{id}/toggle(id=${i.id})}" method="post" class="shop-toggle">
+                        <button type="submit" class="shop-row" th:classappend="${i.checked} ? 'shop-row-done'">
+                            <span class="check-box" th:classappend="${i.checked} ? 'check-box-on'" th:text="${i.checked} ? '✓' : ''"></span>
+                            <span th:text="${i.label}">Bayam 2 ikat</span>
+                        </button>
+                    </form>
+                    <form th:if="${i.custom}" th:action="@{/shopping/{id}/delete(id=${i.id})}" method="post">
+                        <button type="submit" class="btn btn-ghost btn-sm" title="Hapus">✕</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<script>
+    document.getElementById('open-add').addEventListener('click', function () {
+        var f = document.getElementById('add-form');
+        f.hidden = !f.hidden;
+        if (!f.hidden) { f.querySelector('input[name=label]').focus(); }
+    });
+    document.getElementById('copy-list').addEventListener('click', function () {
+        var btn = this;
+        var lines = [];
+        document.querySelectorAll('.shop-group').forEach(function (g) {
+            lines.push(g.querySelector('h3').textContent);
+            g.querySelectorAll('li').forEach(function (li) {
+                lines.push((li.dataset.done === 'true' ? '[x] ' : '[ ] ') + li.dataset.label);
+            });
+            lines.push('');
+        });
+        var text = lines.join('\n').trim();
+        var done = function () { btn.textContent = 'Tersalin'; setTimeout(function () { btn.textContent = 'Salin daftar'; }, 1500); };
+        if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done); }
+    });
+</script>
+</body>
+</html>

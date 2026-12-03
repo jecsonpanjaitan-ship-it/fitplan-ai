@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Asisten AI')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('assistant')}"></div>
+
+<main class="page page-chat">
+    <h1>Asisten AI</h1>
+    <p class="muted">Tanya soal latihan, menu, dan belanja. Aku bantu menyesuaikan rencanamu.</p>
+
+    <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Berhasil.</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <section class="card chat">
+        <div class="chat-head">
+            <span class="chat-avatar">&#10022;</span>
+            <div>
+                <strong>FitPlan AI</strong>
+                <div class="muted chat-sub" th:text="${mode} + ' · siap membantu menyesuaikan rencanamu'">Siap membantu</div>
+            </div>
+            <form th:action="@{/assistant/clear}" method="post" class="chat-clear" th:unless="${#lists.isEmpty(messages)}"
+                  onsubmit="return confirm('Hapus seluruh percakapan?');">
+                <button type="submit" class="btn btn-ghost btn-sm">Hapus percakapan</button>
+            </form>
+        </div>
+
+        <div class="chat-body" id="chat-body">
+            <div class="msg msg-ai" th:if="${#lists.isEmpty(messages)}">
+                <span class="chat-avatar chat-avatar-sm">&#10022;</span>
+                <div class="bubble">Halo! Aku bisa mengubah durasi latihan, membuat menu tanpa daging, menyusun daftar belanja,
+                    atau memberi saran gerakan yang ramah sendi. Coba salah satu saran di bawah.</div>
+            </div>
+
+            <div th:each="m : ${messages}" class="msg" th:classappend="${m.user} ? 'msg-user' : 'msg-ai'">
+                <span class="chat-avatar chat-avatar-sm" th:unless="${m.user}">&#10022;</span>
+                <div class="bubble-wrap">
+                    <div class="bubble" th:text="${m.body}">Pesan</div>
+                    <div class="bubble-action" th:if="${m.actionable}">
+                        <form th:if="${!m.applied}" th:action="@{/assistant/{id}/apply(id=${m.id})}" method="post">
+                            <button type="submit" class="btn btn-primary btn-sm" th:text="${m.action.buttonLabel}">Terapkan ke rencana</button>
+                        </form>
+                        <span class="badge badge-done" th:if="${m.applied}">&#10003; Sudah diterapkan</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="suggestions">
+            <form th:each="s : ${suggestions}" th:action="@{/assistant/send}" method="post">
+                <input type="hidden" name="text" th:value="${s}">
+                <button type="submit" class="suggestion" th:text="${s}">Saran</button>
+            </form>
+        </div>
+
+        <form th:action="@{/assistant/send}" method="post" class="chat-input">
+            <input type="text" name="text" th:maxlength="${maxLength}" placeholder="Tulis pesanmu di sini..." autocomplete="off" required autofocus>
+            <button type="submit" class="chat-send" aria-label="Kirim">&#10148;</button>
+        </form>
+        <p class="hint">Saran AI bersifat umum. Konsultasikan tenaga kesehatan untuk kondisi medis.</p>
+    </section>
+</main>
+
+<script>
+    var body = document.getElementById('chat-body');
+    if (body) { body.scrollTop = body.scrollHeight; }
+</script>
+</body>
+</html>

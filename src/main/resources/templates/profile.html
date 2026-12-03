@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Profil & Pengaturan')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('profile')}"></div>
+
+<main class="page">
+    <section class="profile-hero">
+        <span class="avatar avatar-xl" th:text="${#strings.toUpperCase(#strings.substring(me.displayName, 0, 1))}">A</span>
+        <div class="profile-hero-text">
+            <h1 th:text="${me.displayName}">Ayu Rahma</h1>
+            <p th:text="${me.email}">ayu@email.com</p>
+            <span class="chip chip-level" th:text="'Level ' + ${levelLabel}">Pemula</span>
+        </div>
+        <div class="profile-stats">
+            <div><strong th:text="${form.sessionsPerWeek}">3</strong><span>sesi / minggu</span></div>
+            <div><strong th:text="${form.minutesPerSession}">30</strong><span>menit / sesi</span></div>
+            <div><strong th:text="${#sets.size(form.foodPreferences)}">2</strong><span>preferensi makan</span></div>
+        </div>
+    </section>
+
+    <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Tersimpan.</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <div class="profile-grid">
+        <form th:action="@{/profile}" th:object="${form}" method="post" class="profile-form" novalidate>
+
+            <section class="card form-section">
+                <h3><span class="section-icon">&#128100;</span> Data diri</h3>
+                <label class="field" th:classappend="${#fields.hasErrors('displayName')} ? 'has-error'">
+                    <span>Nama panggilan</span>
+                    <input type="text" th:field="*{displayName}" maxlength="80">
+                    <small class="error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}">Error</small>
+                </label>
+            </section>
+
+            <section class="card form-section">
+                <h3><span class="section-icon">&#127919;</span> Tujuan</h3>
+                <div class="option-grid option-grid-compact">
+                    <label class="option" th:each="g : ${goals}">
+                        <input type="radio" th:field="*{goal}" th:value="${g.name()}">
+                        <span class="option-title" th:text="${g.label}">Tujuan</span>
+                        <span class="option-desc" th:text="${g.description}">Deskripsi</span>
+                    </label>
+                </div>
+                <small class="error" th:if="${#fields.hasErrors('goal')}" th:errors="*{goal}">Error</small>
+            </section>
+
+            <section class="card form-section">
+                <h3><span class="section-icon">&#9889;</span> Tingkat aktivitas</h3>
+                <div class="option-grid option-grid-compact">
+                    <label class="option" th:each="a : ${activityLevels}">
+                        <input type="radio" th:field="*{activityLevel}" th:value="${a.name()}">
+                        <span class="option-title" th:text="${a.label}">Aktivitas</span>
+                        <span class="option-desc" th:text="${a.description}">Deskripsi</span>
+                    </label>
+                </div>
+                <small class="error" th:if="${#fields.hasErrors('activityLevel')}" th:errors="*{activityLevel}">Error</small>
+            </section>
+
+            <section class="card form-section">
+                <h3><span class="section-icon">&#127869;</span> Preferensi makanan</h3>
+                <div class="choice-row choice-row-chips">
+                    <label class="choice choice-chip" th:each="p : ${foodOptions}" th:title="${p.description}">
+                        <input type="checkbox" th:field="*{foodPreferences}" th:value="${p.name()}">
+                        <span th:text="${p.label}">Halal</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="card form-section">
+                <h3><span class="section-icon">&#127947;</span> Alat yang tersedia</h3>
+                <div class="choice-row choice-row-chips">
+                    <label class="choice choice-chip" th:each="e : ${equipmentOptions}" th:title="${e.description}">
+                        <input type="checkbox" th:field="*{equipment}" th:value="${e.name()}">
+                        <span th:text="${e.label}">Dumbbell</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="card form-section">
+                <h3><span class="section-icon">&#128197;</span> Jadwal latihan</h3>
+                <p class="field-label">Sesi per minggu</p>
+                <div class="choice-row choice-row-chips">
+                    <label class="choice choice-chip" th:each="s : ${sessionChoices}">
+                        <input type="radio" th:field="*{sessionsPerWeek}" th:value="${s}">
+                        <span th:text="${s} + 'x'">3x</span>
+                    </label>
+                </div>
+                <small class="error" th:if="${#fields.hasErrors('sessionsPerWeek')}" th:errors="*{sessionsPerWeek}">Error</small>
+                <p class="field-label">Durasi per sesi</p>
+                <div class="choice-row choice-row-chips">
+                    <label class="choice choice-chip" th:each="m : ${minuteChoices}">
+                        <input type="radio" th:field="*{minutesPerSession}" th:value="${m}">
+                        <span th:text="${m} + ' menit'">30 menit</span>
+                    </label>
+                </div>
+                <small class="error" th:if="${#fields.hasErrors('minutesPerSession')}" th:errors="*{minutesPerSession}">Error</small>
+            </section>
+
+            <div class="save-bar">
+                <span class="muted">Setelah menyimpan, tekan "Perbarui rencana" agar latihan dan menu mengikuti.</span>
+                <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+            </div>
+        </form>
+
+        <aside class="profile-side">
+            <div class="card regen-card">
+                <div class="regen-head">
+                    <span class="section-icon">&#10022;</span>
+                    <div>
+                        <h3>Perbarui rencana</h3>
+                        <p class="muted">Terapkan profil terbaru ke rencanamu, mulai hari ini.</p>
+                    </div>
+                </div>
+                <form th:action="@{/profile/regenerate}" method="post" class="regen-form">
+                    <label class="regen-option">
+                        <input type="checkbox" name="workouts" value="true" checked>
+                        <span><strong>Latihan</strong><small class="muted">Jadwal dan durasi sesuai profil</small></span>
+                    </label>
+                    <label class="regen-option">
+                        <input type="checkbox" name="meals" value="true" id="regen-meals" checked>
+                        <span><strong>Menu makan</strong><small class="muted">Sesuai preferensi makanan</small></span>
+                    </label>
+                    <label class="regen-option">
+                        <input type="checkbox" name="shopping" value="true" id="regen-shopping" checked>
+                        <span><strong>Daftar belanja</strong><small class="muted">Dibuat ulang dari menu terbaru</small></span>
+                    </label>
+                    <p class="regen-note">Tidak diubah: hari yang sudah lewat, latihan yang sudah di-check-in, dan barang belanja yang kamu tambahkan sendiri.</p>
+                    <button type="submit" class="btn btn-primary btn-block">&#10022; Perbarui rencana</button>
+                </form>
+                <p class="hint">Simpan perubahan profil dulu sebelum memperbarui.</p>
+            </div>
+
+            <div class="card">
+                <h3>Pengaturan</h3>
+                <label class="switch-row">
+                    <span><strong>Tema gelap</strong><small class="muted">Disimpan di browser ini</small></span>
+                    <input type="checkbox" id="theme-toggle" class="switch">
+                </label>
+            </div>
+
+            <div class="card danger-zone">
+                <h3>Privasi &amp; akun</h3>
+                <p class="muted">Kamu tidak perlu mengisi data medis. Data hanya dipakai untuk menyusun rencanamu.</p>
+                <form th:action="@{/profile/delete}" method="post" class="form"
+                      onsubmit="return confirm('Akun dan semua datamu akan dihapus permanen. Lanjutkan?');">
+                    <label class="field">
+                        <span>Ketik HAPUS untuk menghapus akun</span>
+                        <input type="text" name="confirm" autocomplete="off" placeholder="HAPUS">
+                    </label>
+                    <button type="submit" class="btn btn-danger btn-block">Hapus akun</button>
+                </form>
+            </div>
+            <p class="hint">FitPlan AI memberikan saran umum dan bukan pengganti nasihat medis profesional.</p>
+        </aside>
+    </div>
+</main>
+
+<script>
+    (function () {
+        var meals = document.getElementById('regen-meals');
+        var shopping = document.getElementById('regen-shopping');
+        if (meals && shopping) {
+            meals.addEventListener('change', function () { if (meals.checked) { shopping.checked = true; } });
+        }
+    })();
+    (function () {
+        var toggle = document.getElementById('theme-toggle');
+        var dark = false;
+        try { dark = localStorage.getItem('theme') === 'dark'; } catch (e) { }
+        toggle.checked = dark;
+        toggle.addEventListener('change', function () {
+            var value = toggle.checked ? 'dark' : 'light';
+            document.documentElement.dataset.theme = value;
+            try { localStorage.setItem('theme', value); } catch (e) { }
+        });
+    })();
+</script>
+</body>
+</html>

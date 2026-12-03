@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Onboarding')}"></head>
+<body class="onboarding-page">
+<main class="onboarding">
+    <div class="onboarding-meta">
+        <span class="step-label" th:text="'Langkah ' + ${view.step()} + ' dari ' + ${view.total()}">Langkah 1 dari 5</span>
+        <span class="muted" th:text="${view.label()}">Tujuan</span>
+    </div>
+    <div class="progress"><div class="progress-fill" th:style="'width:' + ${view.percent()} + '%'"></div></div>
+
+    <h1 class="center" th:text="${view.title()}">Judul</h1>
+    <p class="muted center" th:text="${view.subtitle()}">Subjudul</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <form th:action="@{/onboarding/{n}(n=${view.step()})}" method="post">
+        <div class="option-grid">
+            <label class="option" th:each="o : ${view.options()}" th:classappend="${o.selected()} ? 'selected'">
+                <input th:type="${view.multi()} ? 'checkbox' : 'radio'" name="choice"
+                       th:value="${o.value()}" th:checked="${o.selected()}">
+                <span class="option-title" th:text="${o.title()}">Judul</span>
+                <span class="option-desc" th:text="${o.description()}">Deskripsi</span>
+            </label>
+        </div>
+
+        <div class="onboarding-actions">
+            <button type="submit" name="action" value="back" class="btn btn-secondary" formnovalidate
+                    th:unless="${view.isFirst()}">Kembali</button>
+            <span th:if="${view.isFirst()}"></span>
+            <button type="submit" name="action" value="next" class="btn btn-primary"
+                    th:text="${view.isLast()} ? 'Susun Rencanaku' : 'Lanjutkan'">Lanjutkan</button>
+        </div>
+    </form>
+</main>
+
+<script>
+    // Beri sorotan langsung pada pilihan yang dipilih (tanpa menunggu reload).
+    document.querySelectorAll('.option input').forEach(function (input) {
+        input.addEventListener('change', function () {
+            if (input.type === 'radio') {
+                document.querySelectorAll('.option').forEach(function (o) { o.classList.remove('selected'); });
+            }
+            input.closest('.option').classList.toggle('selected', input.checked);
+        });
+    });
+</script>
+</body>
+</html>

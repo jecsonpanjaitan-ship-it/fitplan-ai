@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Rencana Olahraga')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('plan')}"></div>
+
+<main class="page">
+    <h1>Rencana Olahraga</h1>
+    <p class="muted"
+       th:text="'Minggu ini · ' + ${weekRange} + ' · ' + ${summary.doneThisWeek()} + ' dari ' + ${summary.plannedThisWeek()} + ' latihan selesai'">
+        Minggu ini</p>
+
+    <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Check-in tersimpan.</div>
+
+    <ul class="plan-list">
+        <li th:each="e : ${week}" class="plan-item" th:classappend="'plan-' + ${e.status().css}">
+            <div class="plan-date" th:classappend="${e.status().name() == 'TODAY'} ? 'plan-date-today'">
+                <span class="plan-day" th:text="${e.dayLabel()}">SEN</span>
+                <span class="plan-num" th:text="${e.dayOfMonth()}">17</span>
+            </div>
+
+            <div class="plan-body" th:if="${e.rest()}">
+                <strong>Hari istirahat</strong>
+                <span class="muted">Pemulihan itu bagian dari rencana. Jalan santai 15 menit boleh, tapi tidak wajib.</span>
+            </div>
+
+            <div class="plan-body" th:unless="${e.rest()}">
+                <div class="plan-title">
+                    <strong th:text="${e.title()}">Full Body Pemula</strong>
+                    <span class="badge" th:text="${e.level()}">Pemula</span>
+                    <span class="badge" th:classappend="'badge-' + ${e.status().css}"
+                          th:text="${e.status().label}">Status</span>
+                </div>
+                <div class="muted plan-meta">
+                    <span th:text="${e.minutes()} + ' menit'">30 menit</span> ·
+                    <span th:text="${e.focus()}">Seluruh tubuh</span> ·
+                    <span th:text="${e.equipment()}">Dumbbell</span>
+                </div>
+                <div class="muted plan-meta" th:if="${e.checkedStatus() != null and e.checkedStatus().name() != 'MISSED'}">
+                    Tercatat
+                    <span th:text="${e.checkedMinutes()} + ' menit'" th:if="${e.checkedMinutes() != null}">30 menit</span>
+                    <span th:if="${e.feeling() != null}" th:text="'· terasa ' + ${#strings.toLowerCase(e.feeling().label)}">· terasa pas</span>
+                </div>
+                <div class="muted plan-meta" th:if="${e.note() != null}" th:text="'Catatan: ' + ${e.note()}">Catatan</div>
+            </div>
+
+            <div class="plan-actions" th:if="${e.canCheckIn()}">
+                <a class="btn btn-primary btn-sm" th:href="@{/plan/{id}/checkin(id=${e.id()})}"
+                   th:text="${e.checkedStatus() == null} ? (${e.status().name() == 'OVERDUE'} ? 'Check-in terlambat' : 'Check-in') : 'Ubah check-in'">Check-in</a>
+            </div>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

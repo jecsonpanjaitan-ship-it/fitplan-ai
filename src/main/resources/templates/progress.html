@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Progres')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('progress')}"></div>
+
+<main class="page">
+    <h1>Progres</h1>
+    <p class="muted">Lihat perkembangan kebiasaan sehatmu, sedikit demi sedikit.</p>
+
+    <section class="grid-2">
+        <div class="card">
+            <h3>Skor konsistensi</h3>
+            <p class="hint">28 hari terakhir</p>
+            <div class="score-row">
+                <span class="score" th:text="${summary.countedDays() == 0} ? '–' : ${summary.scorePercent()} + '%'">75%</span>
+                <span class="badge" th:text="${summary.level().label}"
+                      th:classappend="${summary.level().name() == 'CONSISTENT'} ? 'badge-done'
+                          : (${summary.level().name() == 'FAIR'} ? 'badge-partial'
+                          : (${summary.level().name() == 'LOW'} ? 'badge-missed' : ''))">Cukup konsisten</span>
+            </div>
+            <div class="progress"><div class="progress-fill" th:style="'width:' + ${summary.scorePercent()} + '%'"></div></div>
+            <p class="hint">
+                Selesai penuh dihitung 1, sebagian 0,5, terlewat 0.
+                Konsisten ≥ 80%, cukup 50–79%, perlu ditingkatkan &lt; 50%.
+            </p>
+            <p class="muted" th:if="${summary.countedDays() == 0}">
+                Skor muncul setelah ada hari latihan yang terlewati atau di-check-in.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Ringkasan minggu ini</h3>
+            <div class="stats stats-inline">
+                <div class="stat">
+                    <span class="stat-value" th:text="${summary.streak()} + ' hari'">3 hari</span>
+                    <span class="stat-label">Streak berjalan</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" th:text="${summary.doneThisWeek()} + ' dari ' + ${summary.plannedThisWeek()}">3 dari 4</span>
+                    <span class="stat-label">Latihan selesai</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" th:text="${summary.minutesThisWeek()} + ' menit'">92 menit</span>
+                    <span class="stat-label">Waktu aktif</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Riwayat check-in</h3>
+        </div>
+        <p class="muted" th:if="${#lists.isEmpty(history)}">Belum ada check-in. Mulai dari latihan hari ini.</p>
+        <ul class="history" th:unless="${#lists.isEmpty(history)}">
+            <li th:each="c : ${history}">
+                <span class="history-date" th:text="${#temporals.format(c.entry.date, 'dd MMM')}">17 Nov</span>
+                <span class="history-title" th:text="${c.entry.title}">Full Body Pemula</span>
+                <span class="badge" th:text="${c.status.label}"
+                      th:classappend="${c.status.name() == 'DONE'} ? 'badge-done'
+                          : (${c.status.name() == 'PARTIAL'} ? 'badge-partial' : 'badge-missed')">Status</span>
+                <span class="muted history-meta">
+                    <span th:if="${c.minutes != null}" th:text="${c.minutes} + ' menit'">30 menit</span>
+                    <span th:if="${c.feeling != null}" th:text="'· ' + ${c.feeling.label}">· Pas</span>
+                    <span th:if="${c.minutes == null and c.feeling == null}">Tidak latihan</span>
+                </span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Daftar')}"></head>
+<body class="auth-page">
+<aside class="auth-aside">
+    <div class="auth-aside-inner">
+        <div class="brand brand-light"><span class="brand-mark brand-mark-light">&#10022;</span> FitPlan AI</div>
+        <h2>Mulai hidup lebih sehat dengan rencana yang terasa ringan.</h2>
+        <ul class="auth-points">
+            <li><span class="point-icon">&#128197;</span>Jadwal latihan sesuai waktu luangmu</li>
+            <li><span class="point-icon">&#10003;</span>Check-in harian dan skor konsistensi</li>
+            <li><span class="point-icon">&#10022;</span>Rencana disusun otomatis dari tujuanmu</li>
+        </ul>
+    </div>
+</aside>
+<main class="auth-card">
+    <div class="auth-tabs">
+        <a class="auth-tab" th:href="@{/login}">Masuk</a>
+        <span class="auth-tab active">Daftar</span>
+    </div>
+
+    <h1>Buat akun barumu</h1>
+    <p class="muted">Daftar gratis dan susun rencana pertamamu dalam 2 menit.</p>
+
+    <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+        <label class="field" th:classappend="${#fields.hasErrors('displayName')} ? 'has-error'">
+            <span>Nama panggilan</span>
+            <input type="text" th:field="*{displayName}" placeholder="Ayu" autofocus autocomplete="nickname">
+            <small class="error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}">Error</small>
+            <small class="hint" th:unless="${#fields.hasErrors('displayName')}">Dipakai untuk menyapamu di aplikasi.</small>
+        </label>
+        <label class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+            <span>Email</span>
+            <input type="email" th:field="*{email}" placeholder="nama@email.com" autocomplete="username">
+            <small class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</small>
+            <small class="hint" th:unless="${#fields.hasErrors('email')}">Dipakai untuk masuk ke akunmu.</small>
+        </label>
+        <label class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+            <span>Kata sandi</span>
+            <input type="password" th:field="*{password}" placeholder="Minimal 8 karakter" autocomplete="new-password">
+            <small class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</small>
+            <small class="hint" th:unless="${#fields.hasErrors('password')}">Minimal 8 karakter.</small>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Buat Akun</button>
+    </form>
+
+    <p class="muted center">Sudah punya akun? <a th:href="@{/login}">Masuk</a></p>
+    <p class="hint center">Dengan mendaftar, kamu menyetujui Syarat &amp; Privasi FitPlan AI.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('dashboard')}"></div>
+
+<main class="page">
+    <h1 th:text="'Halo, ' + ${me.displayName}">Halo, Ayu</h1>
+    <p class="muted" th:if="${summary.streak() > 0}"
+       th:text="'Kamu sudah ' + ${summary.streak()} + ' hari konsisten, lanjutkan perlahan.'">Streak</p>
+    <p class="muted" th:unless="${summary.streak() > 0}">Mulai dari satu langkah kecil hari ini.</p>
+
+    <!-- Latihan hari ini -->
+    <section class="hero" th:if="${todayEntry != null and !todayEntry.rest()}">
+        <div class="hero-body">
+            <span class="eyebrow">LATIHAN HARI INI</span>
+            <h2 th:text="${todayEntry.title()}">Upper Body Pemula</h2>
+            <div class="chips">
+                <span class="chip" th:text="${todayEntry.minutes()} + ' menit'">30 menit</span>
+                <span class="chip" th:text="${todayEntry.focus()}">Dada, bahu</span>
+                <span class="chip" th:text="${todayEntry.equipment()}">Dumbbell</span>
+                <span class="chip chip-level" th:text="${todayEntry.level()}">Pemula</span>
+            </div>
+            <a class="btn btn-light btn-lg" th:href="@{/plan/{id}/checkin(id=${todayEntry.id()})}"
+               th:if="${todayEntry.checkedStatus() == null}">&#9655; Check-in latihan</a>
+            <span class="chip chip-solid" th:unless="${todayEntry.checkedStatus() == null}"
+                  th:text="'Check-in: ' + ${todayEntry.checkedStatus().label}">Check-in</span>
+        </div>
+        <span class="hero-circle"></span>
+    </section>
+    <section class="hero hero-rest" th:if="${todayEntry != null and todayEntry.rest()}">
+        <div class="hero-body">
+            <span class="eyebrow">HARI INI</span>
+            <h2>Hari istirahat</h2>
+            <p>Pemulihan itu bagian dari rencana. Jalan santai 15 menit boleh, tapi tidak wajib.</p>
+        </div>
+        <span class="hero-circle"></span>
+    </section>
+
+    <!-- Statistik -->
+    <section class="stats">
+        <div class="stat">
+            <span class="stat-icon stat-icon-green">&#10003;</span>
+            <span class="stat-value" th:text="${summary.doneThisWeek()} + ' dari ' + ${summary.plannedThisWeek()}">3 dari 4</span>
+            <span class="stat-label">Latihan minggu ini</span>
+            <div class="progress progress-sm"><div class="progress-fill"
+                 th:style="'width:' + (${summary.plannedThisWeek()} == 0 ? 0 : ${summary.doneThisWeek()} * 100 / ${summary.plannedThisWeek()}) + '%'"></div></div>
+        </div>
+        <div class="stat">
+            <span class="stat-icon stat-icon-orange">&#128293;</span>
+            <span class="stat-value" th:text="${summary.streak()} + ' hari'">3 hari</span>
+            <span class="stat-label">Streak berjalan</span>
+        </div>
+        <div class="stat">
+            <span class="stat-icon stat-icon-blue">&#9201;</span>
+            <span class="stat-value" th:text="${summary.minutesThisWeek()} + ' menit'">92 menit</span>
+            <span class="stat-label">Waktu aktif minggu ini</span>
+        </div>
+        <div class="stat">
+            <span class="stat-icon stat-icon-green">%</span>
+            <span class="stat-value" th:text="${summary.countedDays() == 0} ? '–' : ${summary.scorePercent()} + '%'">75%</span>
+            <span class="stat-label" th:text="'Konsistensi · ' + ${summary.level().label}">Konsistensi</span>
+        </div>
+    </section>
+
+    <section class="split">
+        <div class="card">
+            <div class="card-head">
+                <h3>Menu hari ini</h3>
+                <a class="link-strong" th:href="@{/meals}">Lihat semua</a>
+            </div>
+            <ul class="mini-list" th:if="${todayMeals != null}">
+                <li th:each="m : ${todayMeals.meals()}">
+                    <span class="mini-icon mini-icon-green">&#127869;</span>
+                    <div class="mini-text">
+                        <span class="mini-sub" th:text="${m.type().label}">Sarapan</span>
+                        <strong th:text="${m.recipe().name()}">Oatmeal pisang</strong>
+                    </div>
+                    <span class="muted" th:text="${m.recipe().kcal()} + ' kkal'">320 kkal</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Konsistensi minggu ini</h3>
+            <p class="hint">Menit aktif per hari</p>
+            <div class="bars">
+                <div class="bar-col" th:each="e : ${week}">
+                    <div class="bar-track">
+                        <div class="bar" th:if="${e.checkedMinutes() != null and e.checkedMinutes() > 0}"
+                             th:style="'height:' + (${e.checkedMinutes()} * 100 / ${maxMinutes}) + '%'"></div>
+                        <div class="bar bar-empty" th:unless="${e.checkedMinutes() != null and e.checkedMinutes() > 0}"></div>
+                    </div>
+                    <span class="bar-label" th:text="${e.dayLabel()}">Sen</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick">
+        <a class="quick-item" th:href="@{/plan}"><span class="quick-icon">&#8635;</span>Lihat rencana</a>
+        <a class="quick-item" th:href="@{/meals}"><span class="quick-icon">&#127869;</span>Lihat menu</a>
+        <a class="quick-item" th:href="@{/progress}"><span class="quick-icon">&#128200;</span>Lihat progres</a>
+        <a class="quick-item" th:if="${todayEntry != null and !todayEntry.rest()}"
+           th:href="@{/plan/{id}/checkin(id=${todayEntry.id()})}"><span class="quick-icon">&#10003;</span>Check-in hari ini</a>
+    </section>
+</main>
+</body>
+</html>

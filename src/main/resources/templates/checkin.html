@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Check-in latihan')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('plan')}"></div>
+
+<main class="page page-narrow">
+    <a class="back-link" th:href="@{/plan}">← Kembali ke rencana</a>
+    <h1>Check-in latihan</h1>
+    <p class="muted"
+       th:text="${entry.title()} + ' · ' + ${entry.dayLabel()} + ' ' + ${entry.dayOfMonth()} + ' · ' + ${entry.minutes()} + ' menit'">
+        Upper Body Pemula</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <form th:action="@{/plan/{id}/checkin(id=${entry.id()})}" th:object="${form}" method="post" class="form card">
+        <fieldset class="field-group">
+            <legend>Bagaimana latihanmu?</legend>
+            <div class="choice-row">
+                <label class="choice" th:each="s : ${statuses}">
+                    <input type="radio" th:field="*{status}" th:value="${s.name()}">
+                    <span class="choice-title" th:text="${s.label}">Selesai penuh</span>
+                    <span class="choice-desc" th:text="${s.description}">Semua set selesai</span>
+                </label>
+            </div>
+            <small class="error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Error</small>
+        </fieldset>
+
+        <fieldset class="field-group">
+            <legend>Berapa lama kamu berlatih?</legend>
+            <div class="choice-row choice-row-chips">
+                <label class="choice choice-chip" th:each="m : ${minuteChoices}">
+                    <input type="radio" th:field="*{minutes}" th:value="${m}">
+                    <span th:text="${m} + ' menit'">30 menit</span>
+                </label>
+            </div>
+            <small class="hint">Kosongkan jika latihan terlewat.</small>
+            <small class="error" th:if="${#fields.hasErrors('minutes')}" th:errors="*{minutes}">Error</small>
+        </fieldset>
+
+        <fieldset class="field-group">
+            <legend>Rasanya bagaimana?</legend>
+            <div class="choice-row choice-row-chips">
+                <label class="choice choice-chip" th:each="f : ${feelings}">
+                    <input type="radio" th:field="*{feeling}" th:value="${f.name()}">
+                    <span th:text="${f.label}">Pas</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <label class="field" th:classappend="${#fields.hasErrors('note')} ? 'has-error'">
+            <span>Catatan (opsional)</span>
+            <textarea th:field="*{note}" rows="3" maxlength="500"
+                      placeholder="Misalnya: lutut agak nyeri saat wall sit"></textarea>
+            <small class="error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Error</small>
+        </label>
+
+        <div class="form-actions">
+            <a class="btn btn-secondary" th:href="@{/plan}">Batal</a>
+            <button type="submit" class="btn btn-primary">Simpan check-in</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

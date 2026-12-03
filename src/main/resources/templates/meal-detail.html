@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Detail Menu')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('meals')}"></div>
+
+<main class="page">
+    <a class="back-link" th:href="@{/meals}">← Kembali ke pola makan</a>
+
+    <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Menu diganti.</div>
+
+    <div class="detail-grid">
+        <section>
+            <div class="meal-banner meal-banner-lg" th:classappend="'meal-banner-' + ${item.type().name().toLowerCase()}">&#127869;</div>
+            <span class="eyebrow-green" th:text="${#strings.toUpperCase(item.type().label)}">MAKAN SIANG</span>
+            <h1 th:text="${item.recipe().name()}">Nasi merah, ayam panggang &amp; sayur</h1>
+            <div class="tags">
+                <span class="tag" th:each="t : ${item.recipe().tags()}" th:text="${t.label}">Halal</span>
+            </div>
+            <p class="muted detail-meta">1 porsi · <span th:text="${item.recipe().minutes()} + ' menit masak'">25 menit masak</span></p>
+
+            <div class="macro-grid">
+                <div class="macro macro-orange"><strong th:text="${item.recipe().kcal()}">520</strong><span>Kalori (kkal)</span></div>
+                <div class="macro macro-green"><strong th:text="${item.recipe().protein()} + ' g'">38 g</strong><span>Protein</span></div>
+                <div class="macro macro-blue"><strong th:text="${item.recipe().carbs()} + ' g'">55 g</strong><span>Karbohidrat</span></div>
+                <div class="macro macro-yellow"><strong th:text="${item.recipe().fat()} + ' g'">14 g</strong><span>Lemak</span></div>
+            </div>
+
+            <div class="card">
+                <h3>Bahan</h3>
+                <ul class="checklist">
+                    <li th:each="ing : ${item.recipe().ingredients()}">
+                        <label><input type="checkbox"> <span th:text="${ing}">Dada ayam fillet 150 g</span></label>
+                    </li>
+                </ul>
+            </div>
+            <p class="hint">Nilai gizi bersifat perkiraan dan dapat berbeda sesuai bahan, merek, dan porsi.</p>
+        </section>
+
+        <aside>
+            <form th:action="@{/meals/{id}/swap(id=${item.entryId()})}" method="post">
+                <input type="hidden" name="back" value="detail">
+                <button type="submit" class="btn btn-outline btn-block">Ganti dengan menu lain</button>
+            </form>
+            <div class="card steps-card">
+                <h3>Langkah memasak</h3>
+                <ol class="steps">
+                    <li th:each="s : ${item.recipe().steps()}" th:text="${s}">Langkah</li>
+                </ol>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>
