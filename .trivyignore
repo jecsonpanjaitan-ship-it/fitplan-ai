@@ -1,0 +1,12 @@
+# Temuan yang sudah ditinjau dan tidak berdampak pada FitPlan AI.
+# Peninjauan: 2026-12-03. Tinjau ulang saat Spring Boot dinaikkan ke 4.x.
+#
+# Kedua CVE di spring-webmvc 6.2.19 hanya punya perbaikan di Spring Framework 7.0.9 (Spring Boot 4.x),
+# belum ada rilis perbaikan open-source untuk seri 6.2.
+#
+# CVE-2026-47884: RCE lewat XsltView. Aplikasi ini tidak memakai XsltView/XsltViewResolver
+# (view memakai Thymeleaf), sehingga jalur kode yang rentan tidak pernah dipakai.
+CVE-2026-47884
+# CVE-2026-47890: korupsi stream pada Server-Sent Events (SSE) dengan view. Aplikasi ini tidak memakai
+# SseEmitter maupun endpoint text/event-stream.
+CVE-2026-47890
