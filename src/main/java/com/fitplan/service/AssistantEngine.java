@@ -404,6 +404,11 @@ public final class AssistantEngine {
         return Reply.text(pick(text, FALLBACK_REPLIES));
     }
 
+    /** Apakah jawaban ini jawaban cadangan "belum paham" (dipakai tes agar tidak bergantung pada kalimat tertentu). */
+    static boolean isFallback(Reply reply) {
+        return reply != null && List.of(FALLBACK_REPLIES).contains(reply.text());
+    }
+
     private static Reply bmiReply(String text) {
         Matcher h = HEIGHT.matcher(text);
         Matcher w = WEIGHT.matcher(text);
