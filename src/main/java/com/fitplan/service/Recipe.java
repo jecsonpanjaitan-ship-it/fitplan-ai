@@ -23,4 +23,9 @@ public record Recipe(
     public boolean vegetarian() {
         return tags.contains(FoodPreference.VEGETARIAN);
     }
+
+    /** Ilustrasi emoji untuk menu ini. */
+    public String art() {
+        return MealArt.forRecipe(id, type);
+    }
 }

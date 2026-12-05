@@ -5,9 +5,9 @@ spring:
   config:
     import: optional:file:./.env[.properties]
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:fitplan}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: jdbc:postgresql://${DB_HOST:${PGHOST:localhost}}:${DB_PORT:${PGPORT:5432}}/${DB_DATABASE:${PGDATABASE:fitplan}}
+    username: ${DB_USERNAME:${PGUSER:postgres}}
+    password: ${DB_PASSWORD:${PGPASSWORD:postgres}}
   jpa:
     open-in-view: false
     hibernate:
@@ -18,9 +18,15 @@ spring:
         format_sql: true
   thymeleaf:
     cache: ${THYMELEAF_CACHE:false}
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 4MB
 
 server:
-  port: ${APP_PORT:8080}
+  port: ${APP_PORT:${PORT:8080}}
+  # Di belakang proxy HTTPS (Nginx, Railway, dll) agar alamat dan skema asli dipakai.
+  forward-headers-strategy: framework
   error:
     include-message: always
     include-stacktrace: never
@@ -42,3 +48,8 @@ ai:
 
 app:
   timezone: ${APP_TIMEZONE:Asia/Jakarta}
+  # Akun admin (opsional). Diisi lewat .env / environment variable, jangan ditulis di sini.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    name: ${ADMIN_NAME:Admin}

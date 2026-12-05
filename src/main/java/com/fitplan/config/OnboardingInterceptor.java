@@ -25,6 +25,10 @@ public class OnboardingInterceptor implements HandlerInterceptor {
             return true;
         }
         AppUser user = userService.byEmail(auth.getName());
+        if (user.isAdmin()) {
+            response.sendRedirect(request.getContextPath() + "/admin");
+            return false;
+        }
         if (!user.isOnboardingDone()) {
             response.sendRedirect(request.getContextPath() + "/onboarding/1");
             return false;

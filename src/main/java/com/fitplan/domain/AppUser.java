@@ -2,6 +2,8 @@ package com.fitplan.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,6 +30,14 @@ public class AppUser {
 
     @Column(name = "onboarding_done", nullable = false)
     private boolean onboardingDone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) not null default 'USER'")
+    private Role role = Role.USER;
+
+    /** 0 = belum punya foto. Berisi waktu unggah (ms) supaya browser memuat ulang saat foto diganti. */
+    @Column(name = "avatar_version", nullable = false, columnDefinition = "bigint not null default 0")
+    private long avatarVersion;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
@@ -71,5 +81,29 @@ public class AppUser {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Role getRole() {
+        return role == null ? Role.USER : role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public boolean isAdmin() {
+        return getRole() == Role.ADMIN;
+    }
+
+    public long getAvatarVersion() {
+        return avatarVersion;
+    }
+
+    public void setAvatarVersion(long avatarVersion) {
+        this.avatarVersion = avatarVersion;
+    }
+
+    public boolean isHasAvatar() {
+        return avatarVersion > 0;
     }
 }

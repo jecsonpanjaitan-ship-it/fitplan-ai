@@ -6,7 +6,7 @@
 
 <main class="page">
     <section class="profile-hero">
-        <span class="avatar avatar-xl" th:text="${#strings.toUpperCase(#strings.substring(me.displayName, 0, 1))}">A</span>
+        <span th:replace="~{fragments :: avatar(${me}, 'avatar-xl')}"></span>
         <div class="profile-hero-text">
             <h1 th:text="${me.displayName}">Ayu Rahma</h1>
             <p th:text="${me.email}">ayu@email.com</p>
@@ -21,6 +21,24 @@
 
     <div class="alert alert-success" th:if="${flash}" th:text="${flash}">Tersimpan.</div>
     <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+    <div class="alert alert-error" th:if="${param.photoTooBig}">Ukuran foto maksimal 3 MB.</div>
+
+    <section class="card avatar-card">
+        <span th:replace="~{fragments :: avatar(${me}, 'avatar-lg')}"></span>
+        <div class="avatar-card-text">
+            <h3>Foto profil</h3>
+            <p class="hint">JPG atau PNG, maksimal 3 MB. Foto dipotong persegi otomatis.</p>
+        </div>
+        <form th:action="@{/profile/avatar(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data" class="avatar-form">
+            <input type="file" name="photo" accept="image/jpeg,image/png" required
+                   onchange="if (this.files[0] && this.files[0].size > 3145728) { alert('Ukuran foto maksimal 3 MB.'); this.value = ''; }">
+            <button type="submit" class="btn btn-primary btn-sm">Unggah foto</button>
+        </form>
+        <form th:action="@{/profile/avatar/delete}" method="post" th:if="${me.hasAvatar}">
+            <button type="submit" class="btn btn-outline btn-sm">Hapus foto</button>
+        </form>
+    </section>
 
     <div class="profile-grid">
         <form th:action="@{/profile}" th:object="${form}" method="post" class="profile-form" novalidate>

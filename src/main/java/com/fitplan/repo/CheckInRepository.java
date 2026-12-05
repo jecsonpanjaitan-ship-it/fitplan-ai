@@ -18,4 +18,6 @@ public interface CheckInRepository extends JpaRepository<CheckIn, Long> {
     List<CheckIn> findTop10ByUserOrderByEntry_DateDesc(AppUser user);
 
     void deleteByUser(AppUser user);
+
+    Optional<CheckIn> findFirstByUserOrderByUpdatedAtDesc(AppUser user);
 }

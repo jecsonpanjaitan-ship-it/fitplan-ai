@@ -13,6 +13,12 @@
 </head>
 <body>
 
+<!-- Avatar: foto kalau ada, kalau tidak huruf pertama nama. u = AppUser, size = kelas CSS tambahan. -->
+<span th:fragment="avatar(u, size)" class="avatar" th:classappend="${size}">
+    <img th:if="${u.hasAvatar}" th:src="@{/avatar/{id}(id=${u.id},v=${u.avatarVersion})}" alt="" loading="lazy">
+    <th:block th:unless="${u.hasAvatar}" th:text="${#strings.toUpperCase(#strings.substring(u.displayName, 0, 1))}">A</th:block>
+</span>
+
 <!-- Sidebar + header aplikasi. Dipakai semua halaman setelah login. -->
 <div th:fragment="topbar(active)" class="chrome">
     <aside class="sidebar">
@@ -23,6 +29,11 @@
             FitPlan AI
         </a>
         <nav class="side-nav">
+            <th:block th:if="${me != null and me.admin}">
+            <a th:href="@{/admin}" th:classappend="${active == 'admin'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Pantau Pengguna</a>
+            </th:block>
+            <th:block th:unless="${me != null and me.admin}">
             <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">
                 <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Dashboard</a>
             <a th:href="@{/plan}" th:classappend="${active == 'plan'} ? 'active'">
@@ -37,6 +48,7 @@
                 <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Asisten AI</a>
             <a th:href="@{/profile}" th:classappend="${active == 'profile'} ? 'active'">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Profil</a>
+            </th:block>
         </nav>
         <div class="tip">
             <strong>Tips hari ini</strong>
@@ -46,7 +58,7 @@
     <header class="topbar">
         <div class="topbar-user">
             <span class="user-name" th:text="${me != null} ? ${me.displayName} : ''">Ayu</span>
-            <span class="avatar" th:text="${me != null} ? ${#strings.toUpperCase(#strings.substring(me.displayName, 0, 1))} : '?'">A</span>
+            <th:block th:if="${me != null}"><span th:replace="~{fragments :: avatar(${me}, '')}"></span></th:block>
             <form th:action="@{/logout}" method="post">
                 <button type="submit" class="btn btn-ghost btn-sm">Keluar</button>
             </form>

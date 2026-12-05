@@ -11,7 +11,10 @@
 
     <div class="detail-grid">
         <section>
-            <div class="meal-banner meal-banner-lg" th:classappend="'meal-banner-' + ${item.type().name().toLowerCase()}">&#127869;</div>
+            <div class="meal-banner meal-banner-lg" th:classappend="'meal-banner-' + ${item.type().name().toLowerCase()}">
+                <span class="meal-art" th:text="${item.recipe().art()}">🍽</span>
+                <img class="meal-photo" th:src="@{/img/meals/{id}.jpg(id=${item.recipe().id()})}" alt="" onerror="this.remove()">
+            </div>
             <span class="eyebrow-green" th:text="${#strings.toUpperCase(item.type().label)}">MAKAN SIANG</span>
             <h1 th:text="${item.recipe().name()}">Nasi merah, ayam panggang &amp; sayur</h1>
             <div class="tags">

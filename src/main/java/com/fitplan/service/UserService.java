@@ -1,6 +1,8 @@
 package com.fitplan.service;
 
 import com.fitplan.domain.AppUser;
+import com.fitplan.domain.Role;
+import com.fitplan.repo.UserAvatarRepository;
 import com.fitplan.repo.UserRepository;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,9 +17,11 @@ public class UserService implements UserDetailsService {
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final UserAvatarRepository avatars;
 
-    public UserService(UserRepository users, PasswordEncoder encoder) {
+    public UserService(UserRepository users, PasswordEncoder encoder, UserAvatarRepository avatars) {
         this.users = users;
+        this.avatars = avatars;
         this.encoder = encoder;
     }
 
@@ -28,7 +32,7 @@ public class UserService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Pengguna tidak ditemukan"));
         return User.withUsername(user.getEmail())
                 .password(user.getPasswordHash())
-                .roles("USER")
+                .roles(user.getRole().name())
                 .build();
     }
 
@@ -59,6 +63,7 @@ public class UserService implements UserDetailsService {
 
     @Transactional
     public void delete(AppUser user) {
+        avatars.deleteById(user.getId());
         users.deleteById(user.getId());
     }
 
@@ -66,5 +71,21 @@ public class UserService implements UserDetailsService {
     public void markOnboardingDone(AppUser user) {
         AppUser managed = users.findById(user.getId()).orElseThrow();
         managed.setOnboardingDone(true);
+    }
+
+    /**
+     * Membuat akun admin, atau menjadikan akun yang sudah ada sebagai admin.
+     * Kata sandi akun yang sudah ada tidak diubah.
+     */
+    @Transactional
+    public AppUser ensureAdmin(String email, String displayName, String rawPassword) {
+        String normalized = email.trim().toLowerCase();
+        AppUser admin = users.findByEmailIgnoreCase(normalized).orElse(null);
+        if (admin == null) {
+            admin = users.save(new AppUser(normalized, encoder.encode(rawPassword), displayName.trim()));
+        }
+        admin.setRole(Role.ADMIN);
+        admin.setOnboardingDone(true);
+        return admin;
     }
 }

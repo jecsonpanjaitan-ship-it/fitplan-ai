@@ -71,7 +71,7 @@
             </div>
             <ul class="mini-list" th:if="${todayMeals != null}">
                 <li th:each="m : ${todayMeals.meals()}">
-                    <span class="mini-icon mini-icon-green">&#127869;</span>
+                    <span class="mini-icon mini-icon-green" th:text="${m.recipe().art()}">&#127869;</span>
                     <div class="mini-text">
                         <span class="mini-sub" th:text="${m.type().label}">Sarapan</span>
                         <strong th:text="${m.recipe().name()}">Oatmeal pisang</strong>

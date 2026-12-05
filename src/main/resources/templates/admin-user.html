@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Detail Pengguna')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('admin')}"></div>
+
+<main class="page">
+    <a class="back-link" th:href="@{/admin}">← Kembali ke daftar pengguna</a>
+
+    <section class="profile-hero">
+        <span th:replace="~{fragments :: avatar(${d.user()}, 'avatar-xl')}"></span>
+        <div class="profile-hero-text">
+            <h1 th:text="${d.user().displayName}">Ayu</h1>
+            <p th:text="${d.user().email}">ayu@email.com</p>
+            <span class="chip chip-level" th:text="${d.user().onboardingDone} ? 'Profil lengkap' : 'Belum onboarding'">Profil lengkap</span>
+        </div>
+        <div class="profile-stats" th:if="${d.profile() != null}">
+            <div><strong th:text="${d.profile().sessionsPerWeek}">3</strong><span>sesi / minggu</span></div>
+            <div><strong th:text="${d.profile().minutesPerSession}">30</strong><span>menit / sesi</span></div>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="card">
+            <h3>Skor konsistensi</h3>
+            <p class="hint">28 hari terakhir</p>
+            <div class="score-row">
+                <span class="score" th:text="${d.summary().countedDays() == 0} ? '–' : ${d.summary().scorePercent()} + '%'">75%</span>
+                <span class="badge" th:text="${d.summary().level().label}">Cukup konsisten</span>
+            </div>
+            <div class="progress"><div class="progress-fill" th:style="'width:' + ${d.summary().scorePercent()} + '%'"></div></div>
+            <div class="stats stats-inline">
+                <div class="stat">
+                    <span class="stat-value" th:text="${d.summary().streak()} + ' hari'">3 hari</span>
+                    <span class="stat-label">Streak berjalan</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" th:text="${d.summary().doneThisWeek()} + ' dari ' + ${d.summary().plannedThisWeek()}">3 dari 4</span>
+                    <span class="stat-label">Latihan minggu ini</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" th:text="${d.summary().minutesThisWeek()} + ' menit'">92 menit</span>
+                    <span class="stat-label">Waktu aktif</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Profil</h3>
+            <p class="muted" th:if="${d.profile() == null}">Pengguna belum mengisi profil.</p>
+            <dl class="info-list" th:if="${d.profile() != null}">
+                <dt>Tujuan</dt>
+                <dd th:text="${d.profile().goal != null} ? ${d.profile().goal.label} : '-'">Tujuan</dd>
+                <dt>Aktivitas</dt>
+                <dd th:text="${d.profile().activityLevel != null} ? ${d.profile().activityLevel.label} : '-'">Aktivitas</dd>
+                <dt>Preferensi makan</dt>
+                <dd th:text="${#lists.isEmpty(d.foodPreferences())} ? 'Tidak ada' : ${#strings.listJoin(d.foodPreferences(), ', ')}">Halal</dd>
+                <dt>Terdaftar</dt>
+                <dd th:text="${#temporals.format(d.user().createdAt.atZone(T(java.time.ZoneId).of('Asia/Jakarta')), 'dd MMM yyyy')}">17 Nov 2026</dd>
+                <dt>Check-in terakhir</dt>
+                <dd th:text="${d.lastCheckIn() == null} ? 'Belum pernah' : ${#temporals.format(d.lastCheckIn().atZone(T(java.time.ZoneId).of('Asia/Jakarta')), 'dd MMM yyyy, HH:mm')}">-</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Rencana minggu ini</h3>
+        <p class="muted" th:if="${#lists.isEmpty(d.week())}">Belum ada rencana minggu ini.</p>
+        <ul class="history" th:unless="${#lists.isEmpty(d.week())}">
+            <li th:each="w : ${d.week()}">
+                <span class="history-date" th:text="${w.dayLabel()} + ' ' + ${#temporals.format(w.date(), 'dd MMM')}">Sen 23 Nov</span>
+                <span class="history-title" th:text="${w.rest()} ? 'Istirahat' : ${w.title()}">Full Body</span>
+                <span th:if="${w.rest()}" class="muted">Hari istirahat</span>
+                <span th:unless="${w.rest()}" class="badge" th:text="${w.status() == null} ? 'Belum' : ${w.status().label}"
+                      th:classappend="${w.status() == null} ? ''
+                          : (${w.status().name() == 'DONE'} ? 'badge-done'
+                          : (${w.status().name() == 'PARTIAL'} ? 'badge-partial' : 'badge-missed'))">Status</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h3>Riwayat check-in terbaru</h3>
+        <p class="muted" th:if="${#lists.isEmpty(d.recent())}">Belum ada check-in.</p>
+        <ul class="history" th:unless="${#lists.isEmpty(d.recent())}">
+            <li th:each="c : ${d.recent()}">
+                <span class="history-date" th:text="${#temporals.format(c.entry.date, 'dd MMM')}">17 Nov</span>
+                <span class="history-title" th:text="${c.entry.title}">Full Body Pemula</span>
+                <span class="badge" th:text="${c.status.label}"
+                      th:classappend="${c.status.name() == 'DONE'} ? 'badge-done'
+                          : (${c.status.name() == 'PARTIAL'} ? 'badge-partial' : 'badge-missed')">Status</span>
+                <span class="muted history-meta">
+                    <span th:if="${c.minutes != null}" th:text="${c.minutes} + ' menit'">30 menit</span>
+                    <span th:if="${c.feeling != null}" th:text="'· ' + ${c.feeling.label}">· Pas</span>
+                </span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

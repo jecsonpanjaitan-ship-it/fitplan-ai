@@ -19,7 +19,10 @@
     <p class="muted" th:if="${todayMeals == null}">Belum ada menu untuk hari ini.</p>
     <section class="meal-grid" th:if="${todayMeals != null}">
         <article class="meal-card" th:each="m : ${todayMeals.meals()}">
-            <div class="meal-banner" th:classappend="'meal-banner-' + ${m.type().name().toLowerCase()}">&#127869;</div>
+            <div class="meal-banner" th:classappend="'meal-banner-' + ${m.type().name().toLowerCase()}">
+                <span class="meal-art" th:text="${m.recipe().art()}">🍽</span>
+                <img class="meal-photo" th:src="@{/img/meals/{id}.jpg(id=${m.recipe().id()})}" alt="" loading="lazy" onerror="this.remove()">
+            </div>
             <div class="meal-body">
                 <span class="eyebrow-green" th:text="${m.type().label}">SARAPAN</span>
                 <h3 th:text="${m.recipe().name()}">Oatmeal pisang &amp; kacang</h3>
@@ -47,7 +50,7 @@
             <span class="day-col-label" th:text="${d.dayLabel()} + ' ' + ${d.dayOfMonth()}">SEN 23</span>
             <a class="day-meal" th:each="m : ${d.meals()}" th:href="@{/meals/{id}(id=${m.entryId()})}">
                 <small th:text="${m.type().label}">Sarapan</small>
-                <span th:text="${m.recipe().name()}">Oatmeal</span>
+                <span><span class="day-meal-art" th:text="${m.recipe().art()}">🥣</span> <span th:text="${m.recipe().name()}">Oatmeal</span></span>
             </a>
         </div>
     </section>

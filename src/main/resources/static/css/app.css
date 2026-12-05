@@ -81,6 +81,8 @@ body:has(.sidebar) { padding-left: 256px; }
   background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; font-weight: 700;
 }
 .user-name { font-weight: 600; }
+.avatar { overflow: hidden; flex: none; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* ---------- Layout ---------- */
 .page { max-width: 1180px; margin: 0 auto; padding: 32px; }
@@ -118,7 +120,7 @@ body:has(.sidebar) { padding-left: 256px; }
 .field > span { font-weight: 600; font-size: .875rem; }
 .field input, .field textarea {
   padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
-  font: inherit; background: var(--surface);
+  font: inherit; background: var(--surface); color: var(--text);
 }
 .field input:focus, .field textarea:focus { border-color: var(--primary); }
 .field.has-error input, .field.has-error textarea { border-color: var(--error); background: var(--error-soft); }
@@ -294,7 +296,7 @@ body:has(.sidebar) { padding-left: 256px; }
 .pref-chip-on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .meal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
 .meal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
-.meal-banner { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+.meal-banner { position: relative; overflow: hidden; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
   background: linear-gradient(135deg, #bbf7d0, #e0f2fe); }
 .meal-banner-lunch { background: linear-gradient(135deg, #fef3c7, #dcfce7); }
 .meal-banner-dinner { background: linear-gradient(135deg, #e0f2fe, #bbf7d0); }
@@ -490,3 +492,48 @@ select, .field select {
   .plan-item { flex-wrap: wrap; }
   .hero h2 { font-size: 2rem; }
 }
+
+/* ---------- Tema gelap: teks isian putih ---------- */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  color: #fff; -webkit-text-fill-color: #fff; caret-color: #fff;
+}
+:root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder {
+  color: var(--muted); -webkit-text-fill-color: var(--muted);
+}
+:root[data-theme="dark"] .user-name { color: #fff; }
+
+/* ---------- Gambar menu ---------- */
+.meal-art { font-size: 3.4rem; letter-spacing: .08em; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .15)); }
+.meal-banner-lg .meal-art { font-size: 6rem; }
+.meal-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.day-meal-art { font-size: 1rem; }
+.mini-icon { font-size: 1.25rem; }
+
+/* ---------- Foto profil ---------- */
+.avatar-card { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.avatar-card-text { flex: 1; min-width: 200px; }
+.avatar-card-text h3 { margin: 0 0 4px; }
+.avatar-card form { margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.avatar-form input[type="file"] { max-width: 240px; color: var(--muted); font: inherit; font-size: .875rem; }
+
+/* ---------- Admin ---------- */
+.page-wide { max-width: 1320px; }
+.stats-3 { grid-template-columns: repeat(3, 1fr); }
+.admin-search { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.admin-search input[type="search"] {
+  flex: 1; min-width: 220px; max-width: 360px; padding: 10px 14px; border: 1px solid var(--border);
+  border-radius: var(--radius); font: inherit; background: var(--surface); color: var(--text);
+}
+.table-scroll { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.admin-table th { text-align: left; font-size: .8125rem; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.admin-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.user-cell { display: flex; align-items: center; gap: 12px; }
+.user-cell > div { display: flex; flex-direction: column; min-width: 0; }
+.info-list { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 12px 0 0; }
+.info-list dt { color: var(--muted); font-weight: 600; font-size: .875rem; }
+.info-list dd { margin: 0; }
+@media (max-width: 720px) { .stats-3 { grid-template-columns: 1fr; } }

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+<div th:replace="~{fragments :: topbar('admin')}"></div>
+
+<main class="page page-wide">
+    <h1>Pantau Pengguna</h1>
+    <p class="muted">Daftar akun yang terdaftar beserta progres latihan mereka. Halaman ini hanya untuk melihat.</p>
+
+    <section class="stats stats-3">
+        <div class="stat">
+            <span class="stat-value" th:text="${overview.totalUsers()}">0</span>
+            <span class="stat-label">Pengguna terdaftar</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${overview.onboarded()}">0</span>
+            <span class="stat-label">Sudah mengisi profil</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${overview.activeThisWeek()}">0</span>
+            <span class="stat-label">Check-in 7 hari terakhir</span>
+        </div>
+    </section>
+
+    <form th:action="@{/admin}" method="get" class="admin-search">
+        <input type="search" name="q" th:value="${q}" placeholder="Cari nama atau email">
+        <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+        <a class="btn btn-ghost btn-sm" th:href="@{/admin}" th:if="${!q.isEmpty()}">Reset</a>
+    </form>
+
+    <section class="card admin-table-card">
+        <p class="muted" th:if="${#lists.isEmpty(overview.rows())}">Belum ada pengguna yang cocok.</p>
+        <div class="table-scroll" th:unless="${#lists.isEmpty(overview.rows())}">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Pengguna</th>
+                    <th>Tujuan</th>
+                    <th>Daftar</th>
+                    <th>Latihan minggu ini</th>
+                    <th>Konsistensi</th>
+                    <th>Check-in terakhir</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${overview.rows()}">
+                    <td>
+                        <div class="user-cell">
+                            <span th:replace="~{fragments :: avatar(${r.user()}, '')}"></span>
+                            <div>
+                                <strong th:text="${r.user().displayName}">Ayu</strong>
+                                <small class="muted" th:text="${r.user().email}">ayu@email.com</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span th:text="${r.user().onboardingDone} ? ${r.goal()} : 'Belum onboarding'">Tujuan</span>
+                    </td>
+                    <td th:text="${#temporals.format(r.user().createdAt.atZone(T(java.time.ZoneId).of('Asia/Jakarta')), 'dd MMM yyyy')}">17 Nov 2026</td>
+                    <td th:text="${r.summary().doneThisWeek()} + ' dari ' + ${r.summary().plannedThisWeek()}">3 dari 4</td>
+                    <td>
+                        <span th:if="${r.summary().countedDays() == 0}" class="muted">–</span>
+                        <span th:unless="${r.summary().countedDays() == 0}" class="badge"
+                              th:text="${r.summary().scorePercent()} + '% · ' + ${r.summary().level().label}"
+                              th:classappend="${r.summary().level().name() == 'CONSISTENT'} ? 'badge-done'
+                                  : (${r.summary().level().name() == 'FAIR'} ? 'badge-partial' : 'badge-missed')">75%</span>
+                    </td>
+                    <td>
+                        <span th:if="${r.lastCheckIn() == null}" class="muted">Belum pernah</span>
+                        <span th:if="${r.lastCheckIn() != null}"
+                              th:text="${#temporals.format(r.lastCheckIn().atZone(T(java.time.ZoneId).of('Asia/Jakarta')), 'dd MMM, HH:mm')}">17 Nov</span>
+                    </td>
+                    <td><a class="btn btn-secondary btn-sm" th:href="@{/admin/users/{id}(id=${r.user().id})}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
